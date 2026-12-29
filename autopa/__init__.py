@@ -14,7 +14,7 @@
 #   sweep.py     - AUTOPA_SWEEP ("Sweep": K-sweep force-tracking estimator and
 #                  the recommended method; numpy port of the PrusaPATuner
 #                  algorithm; see sweep_analysis.py).
-#   polarity.py  - detects whether raw counts rise or fall under nozzle push.
+#   polarity.py  - detects whether raw counts rise or fall during extrusion.
 #   profiles.py  - per-(material, temperature) PA profile store + commands.
 #
 # Each mixin owns its own commands and registers them from __init__ via a

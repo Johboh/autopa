@@ -5,16 +5,17 @@
 # This file may be distributed under the terms of the GNU AGPLv3 (or later)
 # license.
 #
-# Whether raw counts rise or fall when the nozzle pushes depends on how the cell
-# is wired and mounted, and Klipper's sensor_orientation only flips grams, not
-# counts. The estimators need "push -> larger", so the direction is read from
-# the samples themselves: we commanded the extrusion, so we know when the melt
-# pressure must be high and when it must be low. Pure function of
-# (samples, meta), so a saved capture replays with the same direction.
+# Whether raw counts rise or fall during extrusion depends on how the cell is
+# wired and mounted, and Klipper's sensor_orientation only flips grams, not
+# counts. The estimators need "more extrusion force -> larger", so the direction
+# is read from the samples themselves: we commanded the extrusion, so we know
+# when the melt pressure must be high and when it must be low. (Pressing on the
+# nozzle by hand is no guide: that can load the cell the opposite way.) Pure
+# function of (samples, meta), so a saved capture replays the same way.
 import numpy as np
 
-COUNTS_RISE = 1.      # counts go up under nozzle pressure
-COUNTS_FALL = -1.     # counts go down under nozzle pressure
+COUNTS_RISE = 1.      # counts go up during extrusion
+COUNTS_FALL = -1.     # counts go down during extrusion
 
 # Used when the samples don't settle it.
 DEFAULT_DIRECTION = COUNTS_FALL
@@ -64,7 +65,7 @@ def detect_direction(arr, meta):
 
 
 def push_force(arr, meta):
-    """Tare-relative raw counts, oriented so that nozzle push -> larger."""
+    """Tare-relative raw counts, oriented so that extrusion force -> larger."""
     direction, _ = detect_direction(arr, meta)
     return direction * (arr[:, 2] - arr[:, 3])
 
@@ -73,6 +74,6 @@ def describe(direction, clear):
     """One console line about the direction."""
     if not clear:
         return ("load cell direction unclear: extrusion made no consistent "
-                "change in the counts; assumed they fall under pressure")
-    return ("load cell direction: counts %s under pressure (auto-detected)"
+                "change in the counts; assumed they fall")
+    return ("load cell direction: counts %s during extrusion (auto-detected)"
             % ("rise" if direction == COUNTS_RISE else "fall"))
